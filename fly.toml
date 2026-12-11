@@ -1,18 +1,28 @@
-app = "atlas-farm-studio"
-primary_region = "ams"
+# fly.toml app configuration file generated for farm-pirrsa on 2026-12-11T10:31:49Z
+#
+# See https://docs.fly.io/reference/configuration for information about how to use this file.
+#
+
+app = 'farm-pirrsa'
+primary_region = 'iad'
 
 [build]
-  dockerfile = "Dockerfile"
+  dockerfile = 'Dockerfile'
+
+[[mounts]]
+  source = 'farm_data'
+  destination = '/data'
+  initial_size = '1gb'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "stop"
+  auto_stop_machines = 'stop'
   auto_start_machines = true
   min_machines_running = 0
-  processes = ["app"]
+  processes = ['app']
 
-[[mounts]]
-  source = "farm_data"
-  destination = "/data"
-  initial_size = "1gb"
+[[vm]]
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
