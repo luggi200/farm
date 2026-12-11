@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Atlas Farm Studio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900;1000&display=swap');
+:root{--forest:#244c36;--leaf:#4f8a4b;--mint:#b9d98e;--cream:#fff6df;--paper:#f5e6c2;--brown:#825b3d;--gold:#f6c85d;--ink:#34452f;--shadow:#203c2c}
+*{box-sizing:border-box}body{margin:0;background:#d7e7c1;color:var(--ink);font-family:Nunito,system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#fff8e9ed;backdrop-filter:blur(10px);border-bottom:3px solid #d8c18c;padding:10px clamp(10px,3vw,28px);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.brand{font-size:22px;font-weight:1000;color:#315f39;letter-spacing:.02em}.brand span{color:#c18135}.resources{display:flex;gap:7px;flex-wrap:wrap}.resource{background:#fff;border:2px solid #e3d1a5;border-radius:15px;padding:7px 11px;font-weight:1000;box-shadow:0 2px #c9b17e}
+main{max-width:1450px;margin:auto;padding:15px}.hero{display:flex;justify-content:space-between;align-items:center;gap:15px;background:linear-gradient(120deg,#fff8e9,#f4e5bd);border:2px solid #ddc48d;border-radius:22px;padding:15px 20px;box-shadow:0 5px #c7ad7c}.hero h1{font-size:clamp(23px,3.5vw,38px);line-height:1.05;margin:2px 0 7px;color:#4a783e}.hero p{margin:0;color:#756447}.hero-icon{font-size:55px}
+nav{display:flex;gap:7px;flex-wrap:wrap;margin:13px 0}.tab{border:2px solid #c7ad7b;background:#fff8e9;color:#5e4d35;border-radius:13px;padding:10px 13px;font-weight:1000}.tab.active{background:#578e49;color:white;border-color:#3d7335;box-shadow:0 3px #32632c}
+.view{display:none;animation:fade .2s ease}.view.active{display:block}@keyframes fade{from{opacity:.3;transform:translateY(5px)}to{opacity:1;transform:none}}
+.panel{background:#fff9e9;border:2px solid #dec99a;border-radius:20px;padding:15px;box-shadow:0 4px #c9b17e}.farm-layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:13px}
+.canvas-wrap{position:relative;border:5px solid #95673e;border-radius:20px;overflow:hidden;background:#83bd66;box-shadow:inset 0 0 0 3px #e5c58b;min-height:530px}
+canvas{width:100%;height:auto;display:block;cursor:pointer;touch-action:manipulation}
+.hint{position:absolute;left:12px;top:12px;background:#fff8e8e8;padding:8px 11px;border-radius:12px;font-size:12px;font-weight:900;pointer-events:none}
+.side h3{margin:2px 0 10px}.side p{color:#78684e;font-size:13px;line-height:1.45}.task{background:#f6edd9;border:1px solid #e1cea4;border-radius:13px;padding:10px;margin:8px 0}.task strong{display:block}.btn{border:0;border-radius:12px;padding:10px 13px;background:linear-gradient(#ffdf83,#f2b942);color:#59421d;font-weight:1000;box-shadow:0 3px #bf8d32}.btn.green{background:linear-gradient(#8bcf75,#5da34f);color:#fff;box-shadow:0 3px #3e7a36}.btn.blue{background:linear-gradient(#9cdbef,#58a9ce);color:#17465b;box-shadow:0 3px #3d83a4}.btn:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.muted{font-size:13px;color:#796b51;line-height:1.5}
+.gridcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card{background:#fff;border:2px solid #e4d3ad;border-radius:17px;padding:13px;box-shadow:0 3px #dfd0ad}.card .emoji{font-size:38px}.card h3{margin:3px 0}.card p{font-size:13px;color:#78684e;min-height:35px}.card button{width:100%}
+input{border:2px solid #d7c294;border-radius:11px;padding:10px;background:white;max-width:100%}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.answer{border:2px solid #d9c89f;background:#fff;border-radius:13px;padding:13px;text-align:left;font-weight:900}.answer.good{background:#d9f0cb;border-color:#71af59}.answer.bad{background:#f7d8ce;border-color:#cf7b64}
+.bar{height:9px;border-radius:20px;background:#e5d9bd;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:#70b85b;width:0}.rank{display:grid;grid-template-columns:38px 1fr auto;gap:10px;padding:12px;border-bottom:1px solid #e8d9b8;font-weight:900}
+.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,20px);background:#315d39;color:white;padding:12px 18px;border-radius:14px;font-weight:1000;box-shadow:0 6px 25px #0004;opacity:0;transition:.25s;z-index:40;pointer-events:none}.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;background:#13281bcc;display:none;place-items:center;padding:15px;z-index:35}.modal.show{display:grid}.modalbox{background:#fff8e8;border:3px solid #d5bd87;border-radius:22px;padding:20px;max-width:520px;width:100%;box-shadow:0 15px 45px #0005}
+@media(max-width:900px){.farm-layout{grid-template-columns:1fr}.canvas-wrap{min-height:0}.side{display:grid;grid-template-columns:1fr 1fr;gap:8px}.side h3{grid-column:1/-1}}
+@media(max-width:560px){main{padding:9px}.hero{padding:12px}.hero-icon{font-size:39px}.answers{grid-template-columns:1fr}.side{display:block}.tab{padding:9px 10px;font-size:13px}}
+</style></head><body>
+<header><div class="brand">🌿 ATLAS <span>FARM STUDIO</span></div><div class="resources"><div class="resource">🪙 <b id="coins">30</b></div><div class="resource">⭐ <b id="xp">0</b> XP</div><div class="resource">🌾 <b id="harvest">0</b></div><div class="resource">🏅 Lv. <b id="level">1</b></div></div></header>
+<main>
+<div class="hero"><div><h1>Dein kleines Stück Welt wird zur grossen Farm.</h1><p>Baue an, ernte, produziere, handle – und werde Atlas-Farmmeister.</p></div><div class="hero-icon">🚜🌻</div></div>
+<nav>
+<button class="tab active" data-tab="farm" onclick="showTab('farm')">🚜 Farm</button>
+<button class="tab" data-tab="shop" onclick="showTab('shop')">🏪 Hofladen</button>
+<button class="tab" data-tab="animals" onclick="showTab('animals')">🐮 Tiere</button>
+<button class="tab" data-tab="missions" onclick="showTab('missions')">🧭 Atlas-Missionen</button>
+<button class="tab" data-tab="duel" onclick="showTab('duel')">⚔️ Online 1v1</button>
+<button class="tab" data-tab="rank" onclick="showTab('rank')">🏆 Rangliste</button>
+</nav>
+<section id="farm" class="view active"><div class="farm-layout">
+<div class="canvas-wrap"><div class="hint">Klicke ein Feld zum Pflanzen / Ernten · Gebäude antippen</div><canvas id="farmCanvas" width="1050" height="720"></canvas></div>
+<aside class="panel side"><div><h3>📋 Farm-Aufgaben</h3><div id="dailyTasks"></div></div><div><h3>🌦️ Farm-Status</h3><p id="farmStatus">Dein Hof erwacht zum Leben.</p><div class="bar"><i id="xpbar"></i></div><p id="nextLevel" class="muted"></p><button class="btn green" onclick="collectAll()">🌾 Alles Reife ernten</button></div><div><h3>📦 Lager</h3><div id="inventory" class="muted"></div></div><div><h3>🛻 Marktstand</h3><p class="muted">Verkaufe deine Ernte für Münzen.</p><button class="btn" onclick="sellGoods()">Waren verkaufen</button></div></aside>
+</div></section>
+<section id="shop" class="view"><div class="panel"><h2>🏪 Hofladen</h2><p class="muted">Erweitere deine Farm. Neue Gebäude und Felder erscheinen direkt auf deiner Karte.</p><div class="gridcards" id="shopCards"></div></div></section>
+<section id="animals" class="view"><div class="panel"><h2>🐓 Dein Tierhof</h2><p class="muted">Kaufe Tiere, füttere sie mit Weizen und sammle Produkte ein.</p><div class="gridcards" id="animalCards"></div></div></section>
+<section id="missions" class="view"><div class="panel"><h2>🧭 Atlas-Missionen</h2><p class="muted">Deine Geografie-Kenntnisse bringen Sterne, Münzen und XP für den Farm-Ausbau.</p><div class="gridcards" id="missionCards"></div></div></section>
+<section id="quiz" class="view"><div class="panel" style="max-width:850px;margin:auto"><div class="row" style="justify-content:space-between"><b id="quizTitle">Atlas-Mission</b><b id="quizCount">1/5</b></div><div class="bar"><i id="quizBar"></i></div><h2 id="question" style="margin:20px 0"></h2><div class="answers" id="answers"></div><p id="feedback" class="muted">Wähle eine Antwort.</p><button class="btn green" id="quizNext" disabled onclick="nextQuestion()">Weiter →</button> <button class="btn" onclick="showTab('missions')">Zurück</button></div></section>
+<section id="duel" class="view"><div class="panel"><h2>⚔️ Atlas-Duell – 1 gegen 1</h2><p class="muted">Zwei Spieler suchen gleichzeitig. Wer mehr Fragen richtig beantwortet, gewinnt XP und Münzen.</p><div class="row"><input id="playerName" maxlength="18" placeholder="Dein Spielername"><button class="btn green" onclick="joinDuel()">Gegner suchen</button><button class="btn" onclick="leaveDuel()">Verlassen</button></div><p id="duelStatus" class="task">Nicht verbunden.</p><div class="row"><div class="task" style="flex:1">🧑 Du: <b id="duelMe">—</b><span id="duelMyScore">0 Punkte</span></div><div class="task" style="flex:1">🌍 Gegner: <b id="duelOpponent">—</b><span id="duelTheirScore">0 Punkte</span></div></div><h3 id="duelQuestion">Warte auf einen Gegner.</h3><div id="duelAnswers" class="answers"></div><p class="muted">Online-Duelle benötigen den laufenden Fly.io-Server.</p></div></section>
+<section id="rank" class="view"><div class="panel"><h2>🏆 Globale Farm-Rangliste</h2><p class="muted">Sortiert nach XP. Die Rangliste wird vom Server geladen.</p><div id="leaderboard">Lade Rangliste …</div></div></section>
+</main><div class="toast" id="toast"></div><div class="modal" id="modal"><div class="modalbox"><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalActions" class="row"></div></div></div>
+<script src="/socket.io/socket.io.js"></script><script>
+const crops={wheat:{name:"Weizen",emoji:"🌾",cost:2,sell:5,seconds:18,xp:2},corn:{name:"Mais",emoji:"🌽",cost:4,sell:9,seconds:35,xp:4},carrot:{name:"Karotten",emoji:"🥕",cost:5,sell:12,seconds:48,xp:5},strawberry:{name:"Erdbeeren",emoji:"🍓",cost:8,sell:20,seconds:80,xp:8}};
+const buildings=[
+{id:"barn",name:"Grosse Scheune",emoji:"🏚️",cost:55,desc:"Mehr Lagerplatz und ein richtiger Hofmittelpunkt."},
+{id:"mill",name:"Futtermühle",emoji:"⚙️",cost:85,desc:"Verarbeitet Weizen zu Tierfutter."},
+{id:"bakery",name:"Backstube",emoji:"🥖",cost:125,desc:"Macht aus Weizen leckere Backwaren."},
+{id:"orchard",name:"Obstgarten",emoji:"🍎",cost:95,desc:"Ein neuer Bereich mit Obstbäumen."},
+{id:"expansion",name:"Farm-Erweiterung",emoji:"🌳",cost:150,desc:"Schaltet weitere Anbauflächen frei."}
+];
+const animalData=[
+{id:"chicken",name:"Hühner",emoji:"🐔",cost:35,product:"🥚 Eier",feed:"🌾 Weizen",desc:"Legen Eier, wenn sie gefüttert sind."},
+{id:"cow",name:"Kuh",emoji:"🐄",cost:90,product:"🥛 Milch",feed:"🌽 Mais",desc:"Gibt Milch nach einer Fütterung."},
+{id:"sheep",name:"Schafe",emoji:"🐑",cost:115,product:"🧶 Wolle",feed:"🥕 Karotten",desc:"Liefern weiche Wolle."},
+{id:"bee",name:"Bienenstock",emoji:"🐝",cost:140,product:"🍯 Honig",feed:"🌻 Blumen",desc:"Sammelt Honig für den Markt."}
+];
+const missions=[
+{title:"Karten-Detektiv",desc:"Legende, Register und Kartensymbole",reward:10,questions:[["Was erklärt die Zeichen auf einer Karte?",["Legende","Register","Massstab","Inhaltsverzeichnis"],0],["Du suchst Ushuaia, kennst den Ort nicht. Was hilft?",["Ortsregister","Klimakarte","Zeitzonenkarte","Höhenprofil"],0],["Du suchst Karten zum Thema Vulkane. Welche Kartenart passt?",["Thematische Karte","Stadtplan","Strassenkarte","Seekarte"],0],["Wo findest du die Bedeutung eines Kartensymbols?",["Legende","Namensindex","Vorwort","Register"],0],["Was hilft beim Finden eines Ortsnamens?",["Register","Wetterbericht","Bildverzeichnis","Massstabsleiste"],0]]},
+{title:"Erde & Klima",desc:"Klima, Zeitzonen und Bevölkerungsdichte",reward:12,questions:[["Welche Karte zeigt Uhrzeiten in Regionen?",["Zeitzonenkarte","Reliefkarte","Vegetationskarte","Wirtschaftskarte"],0],["Welche Karte zeigt Klimaregionen?",["Klimakarte","Strassenkarte","Stadtplan","Seekarte"],0],["Was zeigt Bevölkerungsdichte?",["Menschen pro Fläche","Bergeshöhen","Meerestemperatur","Landesgrenzen"],0],["Welche Karte zeigt Höhen und Tiefen?",["Physische Karte","Zeitzonenkarte","Sprachenkarte","Wirtschaftskarte"],0],["Wie nennt man Karten mit einem bestimmten Thema?",["Thematische Karten","Weltzeitkarten","Bildkarten","Registerkarten"],0]]},
+{title:"Kontinente & Länder",desc:"Brasilien, Australien und Antarktika",reward:14,questions:[["Brasília ist die Hauptstadt von …",["Brasilien","Argentinien","Peru","Chile"],0],["Auf welchem Kontinent liegt Brasilien?",["Südamerika","Afrika","Asien","Europa"],0],["Welcher Kontinent liegt rund um den Südpol?",["Antarktika","Europa","Asien","Australien"],0],["Tasmanien gehört zu …",["Australien","Kanada","Japan","Mali"],0],["Auf welchem Kontinent liegt die Sahara?",["Afrika","Europa","Nordamerika","Antarktika"],0]]},
+{title:"Stadt, Land & Fluss",desc:"Orte, Flüsse und Gebirge",reward:16,questions:[["Timbuktu liegt in …",["Mali","Japan","Kanada","Brasilien"],0],["Der Sambesi ist …",["ein Fluss","ein Gebirge","eine Insel","eine Stadt"],0],["Aconcagua ist …",["ein Berg in den Anden","ein Fluss in Asien","eine Stadt in Afrika","eine Insel"],0],["Ushuaia liegt in …",["Argentinien","Schweden","Indien","Ägypten"],0],["Der Amazonas fliesst in …",["Südamerika","Europa","Afrika","Australien"],0]]}
+];
+const defaults=()=>({coins:30,xp:0,harvests:0,plots:Array.from({length:9},()=>({crop:null,plantedAt:0})),inventory:{},animals:{},buildings:[],missions:[],farmName:"Grüntal"});
+let state=defaults(),name=localStorage.farmName||"Farmer",socket=null,duelLocked=false,activeMission=0,qIndex=0,qCorrect=0;
+const $=id=>document.getElementById(id);
+function toast(t){$("toast").textContent=t;$("toast").classList.add("show");setTimeout(()=>$("toast").classList.remove("show"),2200)}
+function xpLevel(){return Math.floor(state.xp/100)+1}
+function saveLocal(){localStorage.farmState=JSON.stringify(state);localStorage.farmName=name}
+async function saveServer(){saveLocal();try{await fetch("/api/player",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name,state})})}catch(e){}}
+function loadLocal(){try{const s=JSON.parse(localStorage.farmState||"null");if(s)state={...defaults(),...s,inventory:{...s.inventory},animals:{...s.animals}}}catch(e){}}
+function updateHud(){$("coins").textContent=state.coins;$("xp").textContent=state.xp;$("harvest").textContent=state.harvests;$("level").textContent=xpLevel();$("xpbar").style.width=(state.xp%100)+"%";$("nextLevel").textContent=(100-state.xp%100)+" XP bis Level "+(xpLevel()+1);$("farmStatus").textContent=state.farmName+" · "+state.plots.length+" Felder · "+Object.keys(state.animals).length+" Tierarten"}
+function showTab(id){document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));$(id).classList.add("active");document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===id));if(id==="shop")renderShop();if(id==="animals")renderAnimals();if(id==="missions")renderMissions();if(id==="rank")loadRanks();if(id==="farm")drawFarm()}
+function addXP(n){state.xp+=n;let newL=xpLevel();updateHud();saveServer();if(state.xp%100<n)toast("🎉 Level "+newL+" erreicht!")}
+function addItem(k,n=1){state.inventory[k]=(state.inventory[k]||0)+n}
+function isReady(p){return p.crop&&Date.now()-p.plantedAt>=crops[p.crop].seconds*1000}
+function cropProgress(p){if(!p.crop)return 0;return Math.min(1,(Date.now()-p.plantedAt)/(crops[p.crop].seconds*1000))}
+function iso(x,y){return [525+(x-y)*72,140+(x+y)*38]}
+function poly(ctx,pts,fill,stroke="#0003",w=2){ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=w;ctx.strokeStyle=stroke;ctx.stroke()}
+function ellipse(ctx,x,y,rx,ry,color){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function text(ctx,t,x,y,size=25){ctx.font=`900 ${size}px Nunito, sans-serif`;ctx.textAlign="center";ctx.fillStyle="#fff9e7";ctx.shadowColor="#29452d";ctx.shadowBlur=4;ctx.fillText(t,x,y);ctx.shadowBlur=0}
+function drawFarm(){
+ const c=$("farmCanvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);
+ const g=ctx.createLinearGradient(0,0,0,720);g.addColorStop(0,"#9bd477");g.addColorStop(1,"#6aa84f");ctx.fillStyle=g;ctx.fillRect(0,0,1050,720);
+ // softly rolling hills and ground texture
+ for(let i=0;i<95;i++){let x=(i*137)%1050,y=(i*83)%720;ellipse(ctx,x,y,18+(i%4)*5,8+(i%3)*3,i%2?"#ffffff0c":"#315d260c")}
+ // winding dirt road
+ ctx.strokeStyle="#d9b879";ctx.lineWidth=78;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(40,520);ctx.bezierCurveTo(300,430,390,610,620,500);ctx.bezierCurveTo(790,420,870,550,1040,470);ctx.stroke();
+ ctx.strokeStyle="#edd6a4";ctx.lineWidth=5;ctx.setLineDash([16,18]);ctx.stroke();ctx.setLineDash([]);
+ // pond
+ ellipse(ctx,145,570,92,55,"#548fba");ellipse(ctx,145,562,78,42,"#78c5dc");ellipse(ctx,115,550,18,7,"#b8e9e7");
+ // plots in isometric grid
+ state.plots.forEach((p,i)=>{let x=i%3,y=Math.floor(i/3),cx=390+x*112-y*28,cy=260+x*34+y*55;poly(ctx,[[cx,cy],[cx+52,cy+27],[cx,cy+54],[cx-52,cy+27]],p.crop?"#8b5d37":"#ad7950","#68452d",3);
+ for(let r=0;r<3;r++){ctx.strokeStyle="#d49a60";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(cx-39,cy+12+r*10);ctx.lineTo(cx+39,cy+32+r*10);ctx.stroke()}
+ if(p.crop){let ready=isReady(p),progress=cropProgress(p),em=crops[p.crop].emoji;text(ctx,ready?em:(progress>.55?"🌱":"·"),cx,cy+27,ready?28:24);if(!ready){ctx.fillStyle="#31502b";ctx.fillRect(cx-25,cy+60,50,5);ctx.fillStyle="#f8d66d";ctx.fillRect(cx-25,cy+60,50*progress,5)}else{text(ctx,"✓",cx+33,cy+3,15)}}
+ });
+ // trees, shadows
+ const tree=(x,y,fruit=false)=>{ellipse(ctx,x,y+17,25,9,"#3f793c");ctx.fillStyle="#795234";ctx.fillRect(x-5,y-5,10,30);ellipse(ctx,x,y-16,29,27,"#397b3e");ellipse(ctx,x-16,y-8,18,17,"#4d9848");ellipse(ctx,x+15,y-22,17,16,"#65aa4c");if(fruit){text(ctx,"🍎",x+9,y-17,16)}};
+ tree(105,200,true);tree(220,130);tree(860,205,true);tree(940,310);tree(170,385);tree(820,590);
+ // house / barn / mill drawn as dimensional buildings
+ const building=(x,y,w,h,roof,wall,label,icon)=>{ellipse(ctx,x,y+8,w*.7,15,"#3c6a3a66");poly(ctx,[[x-w/2,y-h/2],[x,y-h/2-45],[x+w/2,y-h/2],[x+w/2,y+h/2],[x-w/2,y+h/2]],wall,"#765238",4);poly(ctx,[[x-w/2,y-h/2],[x,y-h/2-45],[x+w/2,y-h/2],[x,y-h/2+28]],roof,"#70482f",4);ctx.fillStyle="#6b422a";ctx.fillRect(x-13,y+8,26,42);ctx.fillStyle="#b7e0e7";ctx.fillRect(x-43,y-12,20,22);ctx.fillRect(x+23,y-12,20,22);text(ctx,icon,x,y-h/2-50,30);text(ctx,label,x,y+h/2+25,15)};
+ building(180,300,140,100,"#bb6244","#f4d8a0","FARMHAUS","🏡");
+ building(830,365,155,110,"#9d4c37","#e8c68e","SCHEUNE","🌾");
+ if(state.buildings.includes("mill"))building(865,155,95,80,"#6d7e88","#e9d7a5","MÜHLE","⚙️");
+ if(state.buildings.includes("bakery"))building(655,135,100,80,"#a85e43","#f4d8a0","BACKSTUBE","🥖");
+ if(state.buildings.includes("orchard")){tree(700,570,true);tree(760,620,true)}
+ // animals with stylized emoji and little fenced paddock
+ if(Object.keys(state.animals).length){poly(ctx,[[690,520],[830,590],[760,650],[620,580]],"#a7ca72","#f3e3b6",4);let a=Object.keys(state.animals);a.forEach((k,i)=>text(ctx,({chicken:"🐔",cow:"🐄",sheep:"🐑",bee:"🐝"})[k],670+(i%2)*75,555+Math.floor(i/2)*42,30))}
+ // decorative flowers
+ for(let i=0;i<22;i++){let x=(i*89+45)%1020,y=(i*127+30)%680;ctx.fillStyle=i%2?"#fff1a5":"#ffb6c7";ctx.beginPath();ctx.arc(x,y,3,0,7);ctx.fill()}
+}
+function hitPlot(mx,my){let best=-1,dist=1e9;state.plots.forEach((p,i)=>{let x=i%3,y=Math.floor(i/3),cx=390+x*112-y*28,cy=260+x*34+y*55,d=Math.hypot((mx-cx)*.8,my-(cy+27));if(d<dist){dist=d;best=i}});return dist<55?best:-1}
+$("farmCanvas").addEventListener("click",e=>{let r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*1050/r.width,y=(e.clientY-r.top)*720/r.height,i=hitPlot(x,y);if(i>=0)plotAction(i);else toast("Tippe auf eines deiner Anbaufelder.")});
+function plotAction(i){let p=state.plots[i];if(p.crop){if(isReady(p)){addItem(p.crop);state.harvests++;state.coins+=crops[p.crop].sell;addXP(crops[p.crop].xp);p.crop=null;p.plantedAt=0;toast("🌾 Ernte eingesammelt!");}else{let left=Math.ceil(crops[p.crop].seconds-(Date.now()-p.plantedAt)/1000);toast("🌱 Wächst noch: "+left+" Sekunden");}}else openPlant(i);saveServer();renderFarm()}
+function openPlant(i){modal("Was möchtest du pflanzen?","Wähle Saatgut für Feld "+(i+1)+".",Object.keys(crops).map(k=>({label:crops[k].emoji+" "+crops[k].name+" · "+crops[k].cost+" 🪙",fn:()=>plant(i,k)})).concat([{label:"Abbrechen",fn:closeModal}]));}
+function modal(title,desc,actions){$("modalTitle").textContent=title;$("modalText").textContent=desc;$("modalActions").innerHTML="";actions.forEach(a=>{let b=document.createElement("button");b.className="btn";b.textContent=a.label;b.onclick=a.fn;$("modalActions").appendChild(b)});$("modal").classList.add("show")}
+function closeModal(){$("modal").classList.remove("show")}
+function plant(i,k){closeModal();let c=crops[k];if(state.coins<c.cost){toast("Nicht genug Münzen.");return}state.coins-=c.cost;state.plots[i]={crop:k,plantedAt:Date.now()};saveServer();renderFarm();toast(c.name+" gepflanzt!")}
+function renderFarm(){updateHud();drawFarm();$("inventory").textContent=Object.entries(state.inventory).map(([k,v])=>crops[k].emoji+" "+v+"× "+crops[k].name).join(" · ")||"Noch keine Ernte im Lager.";let tasks=[["Pflanze 3 Felder","🌱",state.plots.filter(p=>p.crop).length,3],["Ernte 5 Pflanzen","🌾",state.harvests,5],["Sammle 100 XP","⭐",state.xp,100]];$("dailyTasks").innerHTML=tasks.map(t=>`<div class="task"><strong>${t[1]} ${t[0]}</strong><div class="bar"><i style="width:${Math.min(100,t[2]/t[3]*100)}%"></i></div><small>${Math.min(t[2],t[3])}/${t[3]}</small></div>`).join("")}
+function collectAll(){let n=0;state.plots.forEach(p=>{if(p.crop&&isReady(p)){addItem(p.crop);state.coins+=crops[p.crop].sell;state.harvests++;addXP(crops[p.crop].xp);p.crop=null;p.plantedAt=0;n++}});saveServer();renderFarm();toast(n?n+" Felder geerntet!":"Noch nichts reif.")}
+function sellGoods(){let total=0,count=0;Object.entries(state.inventory).forEach(([k,v])=>{total+=v*crops[k].sell;count+=v;state.inventory[k]=0});if(!count){toast("Dein Lager ist leer.");return}state.coins+=total;addXP(Math.ceil(total/5));saveServer();renderFarm();toast("Verkauft: +"+total+" Münzen!")}
+function renderShop(){$("shopCards").innerHTML=buildings.map(b=>{let has=state.buildings.includes(b.id);return `<div class="card"><div class="emoji">${b.emoji}</div><h3>${b.name}</h3><p>${b.desc}</p><button class="btn" ${has||state.coins<b.cost?"disabled":""} onclick="buyBuilding('${b.id}')">${has?"✓ Gebaut":b.cost+" 🪙 · Kaufen"}</button></div>`}).join("")+`<div class="card"><div class="emoji">🌱</div><h3>3 neue Felder</h3><p>Vergrössere deine Anbaufläche und ernte mehr.</p><button class="btn" ${state.coins<45?"disabled":""} onclick="buyPlots()">45 🪙 · Erweitern</button></div>`}
+function buyBuilding(id){let b=buildings.find(x=>x.id===id);if(!b||state.buildings.includes(id)||state.coins<b.cost)return;state.coins-=b.cost;state.buildings.push(id);addXP(15);saveServer();renderShop();renderFarm();toast(b.name+" gebaut!")}
+function buyPlots(){if(state.coins<45)return;state.coins-=45;for(let i=0;i<3;i++)state.plots.push({crop:null,plantedAt:0});saveServer();renderShop();renderFarm();toast("Drei neue Felder freigeschaltet!")}
+function renderAnimals(){$("animalCards").innerHTML=animalData.map(a=>{let owned=state.animals[a.id]||0;return `<div class="card"><div class="emoji">${a.emoji}</div><h3>${a.name} ${owned?"×"+owned:""}</h3><p>${a.desc}<br>Produkt: ${a.product}</p><div class="row"><button class="btn" ${state.coins<a.cost?"disabled":""} onclick="buyAnimal('${a.id}')">${a.cost} 🪙 · Kaufen</button><button class="btn green" ${!owned?"disabled":""} onclick="collectAnimal('${a.id}')">Produkt holen</button></div></div>`}).join("")}
+function buyAnimal(id){let a=animalData.find(x=>x.id===id);if(!a||state.coins<a.cost)return;state.coins-=a.cost;state.animals[id]=(state.animals[id]||0)+1;addXP(8);saveServer();renderAnimals();renderFarm();toast(a.emoji+" Willkommen auf der Farm!")}
+function collectAnimal(id){let a=animalData.find(x=>x.id===id);if(!state.animals[id])return;let product=({chicken:"🥚 Eier",cow:"🥛 Milch",sheep:"🧶 Wolle",bee:"🍯 Honig"})[id];state.inventory[product]= (state.inventory[product]||0)+state.animals[id];state.coins+=state.animals[id]*7;addXP(5);saveServer();renderAnimals();renderFarm();toast(product+" eingesammelt!")}
+function renderMissions(){$("missionCards").innerHTML=missions.map((m,i)=>{let done=state.missions.includes(i);return `<div class="card"><div class="emoji">${["🗺️","🌦️","🌎","🏞️"][i]}</div><h3>${m.title}</h3><p>${m.desc}</p><button class="btn green" onclick="startMission(${i})">${done?"Nochmal spielen":"Mission starten"} · +${m.reward} 🪙</button></div>`}).join("")}
+function startMission(i){activeMission=i;qIndex=0;qCorrect=0;showTab("quiz");$("quizTitle").textContent=missions[i].title;showQuestion()}
+function showQuestion(){let q=missions[activeMission].questions[qIndex];$("quizCount").textContent=(qIndex+1)+"/5";$("quizBar").style.width=(qIndex*20)+"%";$("question").textContent=q[0];$("feedback").textContent="Wähle eine Antwort."; $("quizNext").disabled=true;$("quizNext").textContent=qIndex===4?"Mission abschliessen":"Weiter →";$("answers").innerHTML=q[1].map((a,i)=>`<button class="answer" onclick="chooseAnswer(${i},this)">${["A","B","C","D"][i]}. ${a}</button>`).join("")}
+function chooseAnswer(i,b){let q=missions[activeMission].questions[qIndex];document.querySelectorAll("#answers button").forEach(x=>x.disabled=true);if(i===q[2]){b.classList.add("good");qCorrect++;$("feedback").textContent="Richtig! +1 Münze";state.coins++;}else{b.classList.add("bad");document.querySelectorAll("#answers button")[q[2]].classList.add("good");$("feedback").textContent="Die richtige Antwort ist: "+q[1][q[2]]}updateHud();saveServer();$("quizNext").disabled=false}
+function nextQuestion(){qIndex++;if(qIndex<5){showQuestion();return}let m=missions[activeMission],reward=m.reward+qCorrect*2;state.coins+=reward;addXP(qCorrect*10+10);if(!state.missions.includes(activeMission))state.missions.push(activeMission);saveServer();$("question").textContent="Mission geschafft!";$("answers").innerHTML="";$("feedback").textContent=qCorrect+"/5 richtig · +"+reward+" Münzen · XP gesammelt!";$("quizNext").textContent="Zurück zu den Missionen";$("quizNext").onclick=()=>{$("quizNext").onclick=nextQuestion;showTab("missions");renderMissions()};$("quizNext").disabled=false}
+async function loadRanks(){try{let r=await fetch("/api/leaderboard"),rows=await r.json();$("leaderboard").innerHTML=rows.length?rows.map((p,i)=>`<div class="rank"><span>${["🥇","🥈","🥉"][i]||i+1}</span><b>${escapeHtml(p.name)}</b><span>Lv.${p.level} · ${p.xp} XP</span></div>`).join(""):"Noch keine Farmmeister gespeichert."}catch(e){$("leaderboard").textContent="Server-Rangliste gerade nicht erreichbar."}}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function joinDuel(){name=$("playerName").value.trim()||name;localStorage.farmName=name;if(!window.io){$("duelStatus").textContent="Multiplayer-Server nicht erreichbar.";return}if(!socket){socket=io();wireSocket()}socket.emit("duel:queue",{name});$("duelMe").textContent=name;$("duelStatus").textContent="Suche Gegner …"}
+function wireSocket(){socket.on("duel:waiting",()=>$("duelStatus").textContent="Du bist in der Warteschlange. Warte auf einen zweiten Spieler …");socket.on("duel:matched",d=>{$("duelOpponent").textContent=d.opponent;$("duelStatus").textContent="Gegner gefunden! Los geht's!";duelLocked=false});socket.on("duel:question",d=>{$("duelQuestion").textContent=`Frage ${d.number}/${d.total}: ${d.question}`;duelLocked=false;$("duelAnswers").innerHTML=d.answers.map((a,i)=>`<button class="answer" onclick="duelAnswer(${i},this)">${["A","B","C","D"][i]}. ${a}</button>`).join("")});socket.on("duel:feedback",d=>{$("duelStatus").textContent=d.correct?"Richtig!":"Leider falsch."});socket.on("duel:scores",d=>{$("duelMyScore").textContent=d.scores[0]+" Punkte";$("duelTheirScore").textContent=d.scores[1]+" Punkte"});socket.on("duel:end",d=>{$("duelStatus").textContent=d.message;state.coins+=5;addXP(20);saveServer();toast("Duell beendet: +5 Münzen")});socket.on("duel:left",()=>$("duelStatus").textContent="Der Gegner hat das Duell verlassen.") }
+function duelAnswer(i,b){if(duelLocked)return;duelLocked=true;document.querySelectorAll("#duelAnswers button").forEach(x=>x.disabled=true);socket.emit("duel:answer",{choice:i})}
+function leaveDuel(){if(socket){socket.emit("duel:leave");socket.disconnect();socket=null} $("duelStatus").textContent="Du hast das Duell verlassen."}
+function renderAll(){updateHud();renderFarm();renderShop();renderAnimals();renderMissions()}
+loadLocal();if(localStorage.farmName)$("playerName").value=localStorage.farmName;renderAll();setInterval(()=>{drawFarm()},1000);
+fetch("/api/player/"+encodeURIComponent(name)).then(r=>r.json()).then(p=>{if(p){state={...defaults(),...p,inventory:p.inventory||{},animals:p.farm?.animals||state.animals};if(p.farm?.plots)state.plots=p.farm.plots;renderAll()}}).catch(()=>{});
+window.addEventListener("beforeunload",saveLocal);
+</script></body></html>
